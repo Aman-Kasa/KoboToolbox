@@ -1,4 +1,3 @@
-Markdown
 # KoboToolbox Schema & Dataset Migrator
 
 [![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-blue.svg)](https://www.python.org/downloads/)
@@ -6,158 +5,185 @@ Markdown
 [![KoboToolbox](https://img.shields.io/badge/KoboToolbox-OpenRosa%20API-green.svg)](https://www.kobotoolbox.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-An automated toolset for converting raw dataset exports into deployable KoboToolbox **XLSForm schemas** and bulk-importing legacy **CSV datasets** directly into Kobo's OpenRosa submission endpoint—without exposing sensitive API keys or credentials.
+A Python toolkit to convert raw dataset exports into deployable KoboToolbox **XLSForm schemas** and bulk-import legacy **CSV records** through Kobo’s OpenRosa submission endpoint.
 
 ---
 
-## 🌟 Key Features
+## ✨ Key Features
 
-* **Auto-Generated XLSForm Schema:** Extracts dataset headers and builds a fully compatible Kobo XLSForm containing the mandatory `survey` tab.
-* **Bulk OpenRosa Ingestion:** Reads dataset rows, formats them as valid OpenRosa XML payloads, and posts them straight into your active KoboToolbox database.
-* **XML & Control-Byte Sanitization:** Automatically cleans non-printable control bytes (`0x00`-`0x1F`) and special symbols that break standard XML parsers (`400 Bad Request`).
-* **Environment Security:** Utilizes `.env` configuration files to strictly separate private API tokens, asset UIDs, and file paths from version control.
-* **Cross-Platform:** Complete setup guides for **Linux**, **Windows (PowerShell & CMD)**, and **macOS**.
+- **Auto-generated XLSForm schema**: Extracts dataset headers and builds a Kobo-compatible form with the required `survey` tab.
+- **Bulk OpenRosa ingestion**: Converts CSV rows into OpenRosa XML payloads and submits them directly to KoboToolbox.
+- **XML sanitization**: Removes non-printable control characters and invalid XML content to reduce `400 Bad Request` failures.
+- **Secure configuration**: Uses `.env` values for tokens, asset IDs, and local file paths.
+- **Cross-platform support**: Setup and usage instructions for Linux, macOS, and Windows.
 
 ---
 
 ## 📁 Repository Structure
 
 ```text
-kobo-dataset-migrator/
-├── .env.example          # Template for sensitive credentials (API token, Asset UID)
-├── .gitignore            # Excludes venvs, cached files, local datasets, and credentials
+KoboToolbox/
+├── .env.example          # Template for local secrets and runtime config
+├── .gitignore            # Excludes secrets, virtualenvs, and local data files
 ├── requirements.txt      # Python dependencies
-├── make_form.py          # Script 1: Converts raw data headers into Kobo XLSForm schema
-├── import_csv.py        # Script 2: Bulk-imports CSV dataset rows into Kobo OpenRosa API
+├── make_form.py          # Generates XLSForm schema from input Excel headers
+├── import_csv.py         # Imports CSV rows to Kobo OpenRosa endpoint
 └── README.md             # Project documentation
-💻 Prerequisites
-Python 3.8+ installed on your system.
+```
 
-An active KoboToolbox account (Global / EU / Humanitarian).
+---
 
-🚀 Step-by-Step Setup Guide
-1. Clone the Repository & Environment Setup
-🐧 Linux / macOS
-Bash
-# Clone repository
-git clone [https://github.com/YOUR_USERNAME/kobo-dataset-migrator.git](https://github.com/YOUR_USERNAME/kobo-dataset-migrator.git)
-cd kobo-dataset-migrator
+## ✅ Prerequisites
 
-# Create virtual environment
+- Python **3.8+**
+- A KoboToolbox account (Global, EU, or Humanitarian)
+- A deployed Kobo form/project that matches your incoming data structure
+
+---
+
+## 🚀 Setup
+
+### 1) Clone the repository
+
+```bash
+git clone https://github.com/Aman-Kasa/KoboToolbox.git
+cd KoboToolbox
+```
+
+### 2) Create and activate a virtual environment
+
+#### Linux / macOS
+
+```bash
 python3 -m venv env
-
-# Activate virtual environment
 source env/bin/activate
-
-# Install dependencies
 pip install -r requirements.txt
-🪟 Windows (PowerShell or Command Prompt)
-PowerShell:
+```
 
-PowerShell
-# Clone repository
-git clone [https://github.com/YOUR_USERNAME/kobo-dataset-migrator.git](https://github.com/YOUR_USERNAME/kobo-dataset-migrator.git)
-cd kobo-dataset-migrator
+#### Windows (PowerShell)
 
-# Create virtual environment
+```powershell
 python -m venv env
-
-# Activate virtual environment
 .\env\Scripts\Activate.ps1
-
-# (If execution policy error occurs, run: Set-ExecutionPolicy Unrestricted -Scope Process)
-
-# Install dependencies
 pip install -r requirements.txt
-Command Prompt (CMD):
+```
 
-DOS
-# Clone repository
-git clone [https://github.com/YOUR_USERNAME/kobo-dataset-migrator.git](https://github.com/YOUR_USERNAME/kobo-dataset-migrator.git)
-cd kobo-dataset-migrator
+> If activation is blocked by policy, run:
+> `Set-ExecutionPolicy Unrestricted -Scope Process`
 
-# Create virtual environment
+#### Windows (CMD)
+
+```bat
 python -m venv env
-
-# Activate virtual environment
 .\env\Scripts\activate.bat
-
-# Install dependencies
 pip install -r requirements.txt
-2. Configure Environment Variables (.env)
-Never commit private credentials or API keys to GitHub. Create your local .env configuration file from the template:
+```
 
-Linux / macOS:
+---
 
-Bash
+## 🔐 Configuration
+
+Create a local `.env` file from the template:
+
+### Linux / macOS
+
+```bash
 cp .env.example .env
-Windows (PowerShell):
+```
 
-PowerShell
+### Windows (PowerShell)
+
+```powershell
 Copy-Item .env.example .env
-Windows (CMD):
+```
 
-DOS
+### Windows (CMD)
+
+```bat
 copy .env.example .env
-Open .env in a text editor (e.g., nano .env or VS Code) and update the parameters:
+```
 
-Code snippet
-# KoboToolbox Server Details
+Update `.env` with your values:
+
+```env
+# KoboToolbox credentials and endpoint
 KOBO_API_TOKEN=your_actual_api_token_here
 KOBO_ASSET_UID=your_asset_uid_here
-KOBO_SUBMISSION_URL=[https://kc.kobotoolbox.org/submission](https://kc.kobotoolbox.org/submission)
+KOBO_SUBMISSION_URL=https://kc.kobotoolbox.org/submission
 
-# Input & Output File Paths
+# Local file paths
 INPUT_EXCEL_PATH=your_dataset.xlsx
 INPUT_CSV_PATH=your_dataset.csv
 OUTPUT_XLSFORM_PATH=kobo_xlsform_ready.xlsx
-3. Workflow & Usage
-Step A: Generate the Kobo XLSForm Schema
-Run make_form.py to inspect your raw Excel file and produce kobo_xlsform_ready.xlsx with the mandatory survey tab:
+```
 
-Bash
+---
+
+## 🧭 Usage Workflow
+
+### Step A: Generate XLSForm schema
+
+```bash
 # Linux / macOS
 python3 make_form.py
 
 # Windows
 python make_form.py
-Step B: Deploy Form in KoboToolbox
-Go to your KoboToolbox Dashboard.
+```
 
-Click NEW -> Upload an XLSForm.
+This produces `kobo_xlsform_ready.xlsx` based on your source Excel headers.
 
-Select and upload the generated kobo_xlsform_ready.xlsx.
+### Step B: Upload and deploy in KoboToolbox
 
-Click Create Project, then click DEPLOY.
+1. Open KoboToolbox dashboard.
+2. Create a new project and upload `kobo_xlsform_ready.xlsx`.
+3. Deploy the project.
+4. Copy the **Asset UID** from the form URL and place it in `KOBO_ASSET_UID`.
 
-Copy the Asset UID from your browser URL (https://kf.kobotoolbox.org/#/forms/YOUR_ASSET_UID/landing) and paste it into your .env file under KOBO_ASSET_UID.
+### Step C: Get Kobo API token
 
-Step C: Get Your Kobo API Token
-Click your Profile Icon (top right) -> Account Settings.
+1. Open **Account Settings** in KoboToolbox.
+2. Copy your API token.
+3. Paste it into `KOBO_API_TOKEN` in `.env`.
 
-Scroll to API Tokens and copy your token.
+### Step D: Import CSV records
 
-Paste it into your .env file under KOBO_API_TOKEN.
-
-Step D: Bulk-Import CSV Data Rows
-Run import_csv.py to push all dataset entries into Kobo's OpenRosa API:
-
-Bash
+```bash
 # Linux / macOS
 python3 import_csv.py
 
 # Windows
 python import_csv.py
-🔒 Security Guidelines
-To safeguard your API keys and dataset privacy:
+```
 
-Verify .gitignore is active: Confirm that .env, *.csv, *.xlsx, and env/ are listed so Git skips them.
+---
 
-Template Usage: Keep .env.example checked into Git as a reference guide for standard parameters while keeping .env strictly local.
+## 🔒 Security Best Practices
 
-Token Revocation: If you suspect an API key leak, regenerate your token immediately via Account Settings > API Tokens in KoboToolbox.
+- Never commit `.env`, raw datasets, or generated local files containing sensitive data.
+- Keep `.env.example` in version control, but keep `.env` local only.
+- Rotate Kobo API tokens immediately if exposure is suspected.
 
-🛠️ Error Handling & Edge Cases
-400 Improperly Formatted XML: Solved via sanitize_tag() and sanitize_text(), which strip illegal characters and non-printable control bytes prior to XML payload construction.
+---
 
-502 Bad Gateway: Indicates a transient server issue on KoboToolbox's endpoint. The script logs failed row indices, allowing easy targeted retries for individual rows.
+## 🛠 Troubleshooting
+
+- **400 Improperly Formatted XML**
+  - Usually caused by invalid characters in incoming values.
+  - Ensure sanitization helpers are applied before XML submission.
+
+- **502 Bad Gateway**
+  - Typically a transient Kobo endpoint/network issue.
+  - Retry failed rows (preferably with logging and incremental retries).
+
+---
+
+## 🤝 Contributing
+
+Contributions are welcome. Please open an issue or submit a pull request with a clear description of your proposed change.
+
+---
+
+## 📄 License
+
+This project is licensed under the [MIT License](https://opensource.org/licenses/MIT).
