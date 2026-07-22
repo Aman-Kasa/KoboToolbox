@@ -178,12 +178,4 @@ python import_csv.py
 
 ---
 
-## 🤝 Contributing
-
-Contributions are welcome. Please open an issue or submit a pull request with a clear description of your proposed change.
-
----
-
-## 📄 License
-
-This project is licensed under the [MIT License](https://opensource.org/licenses/MIT).
+#
